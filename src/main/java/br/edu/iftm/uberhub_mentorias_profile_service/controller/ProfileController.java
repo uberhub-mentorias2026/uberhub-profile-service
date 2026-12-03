@@ -5,6 +5,7 @@ import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -39,20 +40,30 @@ public class ProfileController {
         return ResponseEntity.ok(profileService.listarPerfis());
     }
 
-    // @Arthur - POST /profiles/mentor (Mentorado cria perfil de mentor com status
-    // PENDING)
+    // POST /profiles/mentor (Mentorado cria perfil de mentor com status PENDING)
     @PostMapping("/mentor")
-    public ResponseEntity<Profile> criarPerfilMentor(@RequestBody Profile profile) {
+    public ResponseEntity<Profile> criarPerfilMentor(
+            @RequestBody Profile profile,
+            Authentication authentication) {
+        if ((profile.getMentorId() == null || profile.getMentorId().isBlank())
+                && authentication != null && authentication.getPrincipal() instanceof String userId) {
+            profile.setMentorId(userId);
+        }
         Profile criado = profileService.criarPerfilMentor(profile);
         return ResponseEntity.status(HttpStatus.CREATED).body(criado);
     }
 
-    // @Arthur - PUT /profiles/mentor (Mentor atualiza o próprio perfil)
+    // PUT /profiles/mentor (Mentor atualiza o próprio perfil)
     @PutMapping("/mentor")
     public ResponseEntity<Profile> atualizarPerfilMentor(
             @RequestParam(required = false) String mentorId,
-            @RequestBody Profile profile) {
+            @RequestBody Profile profile,
+            Authentication authentication) {
         String idAlvo = (mentorId != null && !mentorId.isBlank()) ? mentorId : profile.getMentorId();
+        if ((idAlvo == null || idAlvo.isBlank())
+                && authentication != null && authentication.getPrincipal() instanceof String userId) {
+            idAlvo = userId;
+        }
         return ResponseEntity.ok(profileService.atualizarPerfilMentor(idAlvo, profile));
     }
 
@@ -80,14 +91,19 @@ public class ProfileController {
         return ResponseEntity.ok(profileService.listarMentoresPendentes());
     }
 
-    // @Arthur - PUT /profiles/mentor/{mentorId}/status (Admin aprova ou reprova
-    // mentor)
+    // PUT /profiles/mentor/{mentorId}/status (Admin aprova ou reprova mentor)
     @PutMapping("/mentor/{mentorId}/status")
     public ResponseEntity<Profile> atualizarStatusPerfil(
             @PathVariable String mentorId,
-            @RequestBody Map<String, String> body) {
+            @RequestBody Map<String, String> body,
+            Authentication authentication) {
         String status = body.get("status");
         String approvedBy = body.get("approvedBy");
+        if ((approvedBy == null || approvedBy.isBlank()) && authentication != null) {
+            approvedBy = authentication.getCredentials() instanceof String email && !email.isBlank()
+                    ? email
+                    : authentication.getName();
+        }
         return ResponseEntity.ok(profileService.atualizarStatusPerfil(mentorId, status, approvedBy));
     }
 
