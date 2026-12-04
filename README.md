@@ -2,11 +2,14 @@
 
 Microsserviço responsável pela gestão de **perfis profissionais de mentores**, **fluxo de aprovação administrativa** e **catálogo de tags de especialização** da plataforma **UberHub Mentorias** (IFTM / UberHub).
 
+- **URL Base (Produção / Render):** `https://uberhub-profile-service.onrender.com`
+- **URL Base (Local):** `http://localhost:8082`
 - **Porta padrão:** `8082`
-- **URL Base local:** `http://localhost:8082`
 - **Banco MongoDB:** `uberhub_profile` (coleções: `perfis` e `tags`)
 
-> Todos os endpoints abaixo aceitam o caminho **com ou sem** o prefixo `/api/v1` (compatível com chamadas diretas entre microsserviços ou via API Gateway `:8080`).
+> **Nota (Render Free):** após 15 minutos sem requisições, a instância entra em modo de hibernação e a primeira chamada pode levar ~30–50 segundos para responder; as chamadas seguintes respondem normalmente.
+>
+> Todos os endpoints abaixo aceitam o caminho **com ou sem** o prefixo `/api/v1` (compatível com chamadas diretas entre microsserviços ou via API Gateway `:8080`). Nos exemplos abaixo, substitua `http://localhost:8082` por `https://uberhub-profile-service.onrender.com` para testar diretamente no ambiente publicado.
 
 ---
 
